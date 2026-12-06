@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta al Niño Dios - Lista de Deseos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #12080a;
+      --card-bg: #1e0f13;
+      --card-border: #4a1f28;
+      --red-christmas: #c92a35;
+      --red-dark: #991b24;
+      --green-pine: #194d30;
+      --gold: #e5b94c;
+      --text-main: #f8f4ec;
+      --text-muted: #d8cec4;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at top, #290d14 0%, #12080a 65%);
+      color: var(--text-main);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fondo sutil de nieve que no bloquea toques ni lectura */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* Encabezado tipo carta navideña oscura */
+    .letter-header {
+      background: linear-gradient(145deg, #6e121b, #3a080e);
+      color: var(--text-main);
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background-color: var(--green-pine);
+      color: #fff6dc;
+      border: 1.5px solid var(--gold);
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .letter-header h1 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.85rem;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      color: #fff5d6;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .letter-header p {
+      font-size: 1.05rem;
+      color: #f3eae0;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Cuadrícula Mobile-First (1 columna en celular) */
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    /* Tarjeta de producto en modo oscuro */
+    .gift-card {
+      background-color: var(--card-bg);
+      border-radius: 18px;
+      padding: 20px 18px;
+      border: 2px solid var(--card-border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .gift-card-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Contenedor blanco limpio para que las fotos de producto resalten */
+    .gift-image-box {
+      width: 100%;
+      height: 220px;
+      background-color: #ffffff;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .gift-image-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gift-number {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .gift-title {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.25rem;
+      line-height: 1.35;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    /* Etiqueta de precio clara y llamativa */
+    .gift-price {
+      display: inline-block;
+      background-color: #2b1318;
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 4px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gift-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Botón rojo navideño grande y fácil de tocar */
+    .gift-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 18px;
+      background-color: var(--red-christmas);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 14px;
+      border: 1.5px solid rgba(229, 185, 76, 0.5);
+      box-shadow: 0 4px 14px rgba(201, 42, 53, 0.35);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gift-btn:hover,
+    .gift-btn:focus-visible {
+      background-color: var(--red-dark);
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .gift-btn:active {
+      transform: scale(0.98);
+    }
+
+    .gift-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Pie de página */
+    .letter-footer {
+      text-align: center;
+      margin-top: 32px;
+      padding: 18px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      border-top: 2px dashed var(--card-border);
+    }
+
+    .letter-footer strong {
+      color: var(--gold);
+    }
+
+    /* Adaptación para tablet y PC */
+    @media (min-width: 700px) {
+      .page-wrapper {
+        padding: 32px 24px 60px;
+      }
+
+      .letter-header {
+        padding: 36px 32px;
+      }
+
+      .letter-header h1 {
+        font-size: 2.3rem;
+      }
+
+      .wishlist-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+
+      .gift-card {
+        padding: 24px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-wrapper">
+    <header class="letter-header">
+      <span class="header-badge">🎄 Navidad 2026 ✨</span>
+      <h1>¡Querido Niño Dios!</h1>
+      <p>
+        Gracias por todas las bendiciones de este año, por mi familia y por permitirme seguir estudiando y creciendo.
+        Con mucho cariño, te comparto mi lista de deseos para esta Navidad:
+      </p>
+    </header>
+
+    <section class="wishlist-grid" aria-label="Lista de regalos">
+      <!-- Regalo 1 -->
+      <article class="gift-card">
+        <div class="gift-card-top">
+          <div class="gift-image-box">
+            <img
+              src="https://raw.githubusercontent.com/L3DXZM4/CartaNinoDios2026/refs/heads/main/base.webp"
+              alt="Base refrigerante para portátil Jertech KL333"
+              loading="lazy"
+            />
+          </div>
+          <span class="gift-number">🎁 Deseo #1</span>
+          <h2 class="gift-title">Base refrigerante para el portátil (Jertech KL333)</h2>
+          <div class="gift-price">$80.000</div>
+          <p class="gift-desc">
+            Para mantener fresco el computador portátil mientras estudio y juego, evitando que se caliente.
+          </p>
+        </div>
+        <a
+          class="gift-btn"
+          href="https://www.mercadolibre.com.co/base-refrigerante-portatil-jertech-kl333-6-ventiladores-19/up/MCOU5630033126"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver regalo en la tienda
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </article>
+
+      <!-- Regalo 2 -->
+      <article class="gift-card">
+        <div class="gift-card-top">
+          <div class="gift-image-box">
+            <img
+              src="https://raw.githubusercontent.com/L3DXZM4/CartaNinoDios2026/refs/heads/main/cable.webp"
+              alt="Cable USB a Micro USB Ugreen 1m Blanco"
+              loading="lazy"
+            />
+          </div>
+          <span class="gift-number">🎁 Deseo #2</span>
+          <h2 class="gift-title">Cable USB a Micro USB (Ugreen 1m Blanco)</h2>
+          <div class="gift-price">$25.830</div>
+          <p class="gift-desc">
+            Un cable resistente para conectar mi control al computador.
+          </p>
+        </div>
+        <a
+          class="gift-btn"
+          href="https://www.mercadolibre.com.co/cable-de-datos-ugreen-us290-usb-20-p-micro-usb-de-1-m-color-blanco/p/MCO19983447#polycard_client=search-desktop&float_highlight=last_unit&be_origin=backend&overlay_label=not_apply&search_layout=grid&position=1&type=product&tracking_id=f782114b-baba-49ba-bf05-a361dd5545b8&overlay_label_capability=not_apply&wid=MCO1505007459&sid=search"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver regalo en la tienda
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </article>
+
+      <!-- Regalo 3 -->
+      <article class="gift-card">
+        <div class="gift-card-top">
+          <div class="gift-image-box">
+            <img
+              src="https://raw.githubusercontent.com/L3DXZM4/CartaNinoDios2026/refs/heads/main/extension.webp"
+              alt="Expansor de puertos USB Hub Ugreen USB-C 4 en 1"
+              loading="lazy"
+            />
+          </div>
+          <span class="gift-number">🎁 Deseo #3</span>
+          <h2 class="gift-title">Expansor de puertos USB (Hub Ugreen USB-C 4 en 1)</h2>
+          <div class="gift-price">$34.666</div>
+          <p class="gift-desc">
+            Un adaptador para poder conectar el teclado, el control y la base al mismo tiempo, ya que el portátil tiene pocos puertos.
+          </p>
+        </div>
+        <a
+          class="gift-btn"
+          href="https://www.mercadolibre.com.co/hub-usb-c-ugreen-4-en-1-multipuerto-4-puertos-usb-30-5-gbps-para-mac-linux-windows-cm219-70336/p/MCO36978834"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver regalo en la tienda
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </article>
+
+      <!-- Regalo 4 -->
+      <article class="gift-card">
+        <div class="gift-card-top">
+          <div class="gift-image-box">
+            <img
+              src="https://raw.githubusercontent.com/L3DXZM4/CartaNinoDios2026/refs/heads/main/audifonos.jpg"
+              alt="Audífonos Gamer Inalámbricos Redragon H848 Ire Pro Negros"
+              loading="lazy"
+            />
+          </div>
+          <span class="gift-number">🎁 Deseo #4</span>
+          <h2 class="gift-title">Audífonos Gamer Inalámbricos (Redragon H848 Ire Pro Negros)</h2>
+          <div class="gift-price">$169.900</div>
+          <p class="gift-desc">
+            Diadema cómoda y sin cables para escuchar clases, música y jugar sin hacer ruido en la casa.
+          </p>
+        </div>
+        <a
+          class="gift-btn"
+          href="https://tiendaonline.puntoscolombia.com/redragon-h848-ire-pro-diadema-gamer-24ghz-bt-35mm-pc-ps5-774233-320/p?idsku=1169904"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver regalo en la tienda
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+      </article>
+    </section>
+
+    <footer class="letter-footer">
+      <p>Con todo mi cariño, <strong>Jose</strong> 🎄✨</p>
+    </footer>
+  </main>
+
+  <script>
+    // Animación sutil de copos de nieve blancos y dorados
+    (function () {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      const flakes = [];
+      const flakeCount = 32;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createFlake() {
+        const isGold = Math.random() > 0.7;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.6 + 1.2,
+          speedY: Math.random() * 0.7 + 0.35,
+          speedX: Math.random() * 0.4 - 0.2,
+          color: isGold
+            ? 'rgba(229, 185, 76, ' + (Math.random() * 0.45 + 0.2) + ')'
+            : 'rgba(255, 250, 240, ' + (Math.random() * 0.35 + 0.15) + ')'
+        };
+      }
+
+      resize();
+      for (let i = 0; i < flakeCount; i++) {
+        flakes.push(createFlake());
+      }
+
+      window.addEventListener('resize', resize);
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > height) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width) f.x = 0;
+          if (f.x < 0) f.x = width;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.color;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
